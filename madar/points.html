@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="نقاط MADAR | برنامج المكافآت">
 <meta name="twitter:description" content="تعرّف على طريقة جمع نقاط MADAR وقواعد الاستبدال وقيم الخصومات والمكافآت المعروضة في المتجر.">
-<title>نقاط MADAR | برنامج المكافآت</title>
+<title>نقاط MADAR | برنامج المكافآت</title><link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#eef2f7;display:flex;justify-content:center}
@@ -93,20 +93,24 @@ h1{text-align:center;font-size:38px;margin:16px 0;color:#0f2040;animation:fadeDo
 .section > .row:last-child{margin-bottom:0!important;padding-bottom:10px!important}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:20px;display:none;z-index:99;font-size:14px;animation:toastIn .3s ease}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,10px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
-.confetti{position:fixed;pointer-events:none;z-index:999;font-size:22px;animation:fall 1.2s ease forwards}
+.confetti{pointer-events:none;position:fixed;pointer-events:none;z-index:999;font-size:22px;animation:fall 1.2s ease forwards}
 @keyframes fall{to{transform:translateY(120px) rotate(180deg);opacity:0}}
+.level{cursor:pointer}
+#noResults{text-align:center;color:#666;background:#fff;border:1px dashed #cfd8e3;border-radius:14px;padding:16px;margin:10px 0;font-size:15px;font-weight:700}
+#discountLine{font-size:15px!important}
+#pointsHistory .row span{font-size:14px}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"نقاط MADAR | برنامج المكافآت","description":"تعرّف على طريقة جمع نقاط MADAR وقواعد الاستبدال وقيم الخصومات والمكافآت المعروضة في المتجر.","url":"https://jjv666x-maker.github.io/madar/points.html","inLanguage":"ar-IQ","isPartOf":{"@type":"WebSite","name":"MADAR | مدار","url":"https://jjv666x-maker.github.io/"}}</script>
 </head>
 <body>
 <div class="phone">
-  <div class="top"><div class="search">🔍 <input placeholder="ابحث عن المكافآت.."></div></div>
+  <div class="top"><div class="search">🔍 <input id="pointsSearch" placeholder="ابحث عن المكافآت.." aria-label="ابحث عن المكافآت" oninput="filterRewards(this.value)"></div></div>
   <h1>نقاط MADAR</h1>
-  <div class="card"><small>⭐ رصيدك الحالي</small><div class="balance"><span id="balance">130</span> نقطة</div><p>كل 1,000 د.ع = 1 نقطة</p><p>100 نقطة = 5,000 د.ع خصم</p><button class="btn" onclick="shop()">تسوق الآن ✨</button></div>
+  <div class="card"><small>⭐ رصيدك الحالي</small><div class="balance"><span id="balance">130</span> نقطة</div><p>كل 1,000 د.ع = 1 نقطة</p><p>100 نقطة = 5,000 د.ع خصم</p><p id="discountLine" hidden></p><button class="btn" onclick="shop()">تسوق الآن ✨</button></div>
   <div class="stats">
-    <div class="stat"><span class="icon">🎁</span><b>هدية الترحيب</b><span>+30 نقطة</span></div>
-    <div class="stat"><span class="icon">🔄</span><b>المستبدلة</b><span id="redeemed">0 نقطة</span></div>
-    <div class="stat"><span class="icon">↗️</span><b>المكتسبة 130</b><span>نقطة</span></div>
+    <div class="stat" role="button" tabindex="0" onclick="showRewards()" onkeydown="if(event.key==='Enter')showRewards()"><span class="icon">🎁</span><b>هدية الترحيب</b><span>+30 نقطة</span></div>
+    <div class="stat" role="button" tabindex="0" onclick="showHistory()" onkeydown="if(event.key==='Enter')showHistory()"><span class="icon">🔄</span><b>المستبدلة</b><span id="redeemed">0 نقطة</span></div>
+    <div class="stat" role="button" tabindex="0" onclick="showHistory()" onkeydown="if(event.key==='Enter')showHistory()"><span class="icon">↗️</span><b>المكتسبة <span id="earnedVal">130</span></b><span>نقطة</span></div>
   </div>
   <div class="section">
     <h2>كيف تعمل نقاط MADAR؟</h2>
@@ -116,29 +120,44 @@ h1{text-align:center;font-size:38px;margin:16px 0;color:#0f2040;animation:fadeDo
     <button class="whatsapp" onclick="whatsapp()">💬 استفسر عن الاستبدال عبر واتساب</button>
     <h2>مستويات الاستبدال</h2>
     <div class="levels">
-      <div class="level"><b>50 نقطة = 2,500 د.ع خصم</b><span class="pill">50</span></div>
-      <div class="level"><b>100 نقطة = 5,000 د.ع خصم</b><span class="pill">100</span></div>
-      <div class="level"><b>200 نقطة = 12,000 د.ع خصم</b><span class="pill">200</span></div>
+      <div class="level" role="button" tabindex="0" onclick="redeem(50,2500,this)" onkeydown="if(event.key==='Enter')redeem(50,2500,this)"><b>50 نقطة = 2,500 د.ع خصم</b><span class="pill">50</span></div>
+      <div class="level" role="button" tabindex="0" onclick="redeem(100,5000,this)" onkeydown="if(event.key==='Enter')redeem(100,5000,this)"><b>100 نقطة = 5,000 د.ع خصم</b><span class="pill">100</span></div>
+      <div class="level" role="button" tabindex="0" onclick="redeem(200,12000,this)" onkeydown="if(event.key==='Enter')redeem(200,12000,this)"><b>200 نقطة = 12,000 د.ع خصم</b><span class="pill">200</span></div>
     </div>
     <h2 style="margin-top:16px">جرب تجميع النقاط</h2>
     <div class="row"><span>اشتري غسول RAYA - 12,000 د.ع</span><button class="redeem" onclick="addPoints(12,this)">+12 نقطة</button></div>
     <div class="row"><span>اشتري عطر - 35,000 د.ع</span><button class="redeem" onclick="addPoints(35,this)">+35 نقطة</button></div>
-    <h2>استبدل الآن</h2>
+    <h2 id="redeemSection">استبدل الآن</h2>
     <div class="row"><span>50 نقطة = خصم 2,500 د.ع</span><button class="redeem" onclick="redeem(50,2500,this)">استبدل</button></div>
     <div class="row"><span>100 نقطة = خصم 5,000 د.ع</span><button class="redeem" onclick="redeem(100,5000,this)">استبدل</button></div>
+    <p id="noResults" hidden>لا توجد مكافآت مطابقة لبحثك.</p>
+    <h2 id="historyHeading" hidden>سجل النقاط</h2>
+    <div id="pointsHistory" hidden></div>
   </div>
   <div class="nav"><div>👤<br>حسابي</div><div>🛒<br>المتجر</div><div class="active">⭐<br>النقاط</div><div>🏠<br>الرئيسية</div></div>
 </div>
 <div class="toast" id="toast"></div>
 <script>
-let balance=130, redeemed=0;
-function show(m){let t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
-function update(){document.getElementById('balance').textContent=balance;document.getElementById('redeemed').textContent=redeemed+' نقطة'}
-function confetti(x,y){let emojis=['🎉','⭐','✨','💰','🎁'];for(let i=0;i<10;i++){let s=document.createElement('div');s.className='confetti';s.textContent=emojis[Math.floor(Math.random()*emojis.length)];s.style.left=(x+Math.random()*80-40)+'px';s.style.top=y+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),1200)}}
-function addPoints(p,btn){balance+=p;update();show('تم اضافة '+p+' نقطة! رصيدك '+balance);if(btn){let r=btn.getBoundingClientRect();confetti(r.left,r.top)}}
-function redeem(n,v,btn){if(balance>=n){balance-=n;redeemed+=n;update();show('مبروك! حصلت على خصم '+v.toLocaleString()+' د.ع');if(btn){let r=btn.getBoundingClientRect();confetti(r.left,r.top)}}else{show('تحتاج '+(n-balance)+' نقطة بعد')}}
-function shop(){show('جارِ فتح المتجر... ✨')}
+var BALANCE_KEY='madar_points_balance_v1',REDEEMED_KEY='madar_points_redeemed_v1',EARNED_KEY='madar_points_earned_v1',DISCOUNT_KEY='madar_points_discount_v1',HISTORY_KEY='madar_points_history_v1';
+function loadNum(k,d){try{var r=localStorage.getItem(k);if(r===null||r==='')return d;var v=Number(r);return isFinite(v)&&v>=0?v:d}catch(e){return d}}
+function loadHistory(){try{var h=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');return Array.isArray(h)?h:[]}catch(e){return[]}}
+var balance=loadNum(BALANCE_KEY,130),redeemed=loadNum(REDEEMED_KEY,0),earned=loadNum(EARNED_KEY,130),discount=loadNum(DISCOUNT_KEY,0),histLog=loadHistory();
+function save(){try{localStorage.setItem(BALANCE_KEY,balance);localStorage.setItem(REDEEMED_KEY,redeemed);localStorage.setItem(EARNED_KEY,earned);localStorage.setItem(DISCOUNT_KEY,discount);localStorage.setItem(HISTORY_KEY,JSON.stringify(histLog))}catch(e){}}
+function show(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none'},2600)}
+function update(){document.getElementById('balance').textContent=balance;document.getElementById('redeemed').textContent=redeemed+' نقطة';var ev=document.getElementById('earnedVal');if(ev)ev.textContent=earned;var dl=document.getElementById('discountLine');if(dl){if(discount>0){dl.hidden=false;dl.textContent='خصم محفوظ '+discount.toLocaleString()+' د.ع — اذكره عند الطلب'}else{dl.hidden=true;dl.textContent=''}}}
+function renderHistory(){var c=document.getElementById('pointsHistory');if(!c)return;if(!histLog.length){c.innerHTML='<div class="row"><span>لا توجد حركات بعد</span></div>';return}c.innerHTML=histLog.map(function(h){var d='';try{d=new Date(h.date).toLocaleDateString('ar-IQ')}catch(e){}return '<div class="row"><span>'+(h.type==='earn'?'+':'−')+h.points+' نقطة'+(h.discount?' = خصم '+Number(h.discount).toLocaleString()+' د.ع':'')+(d?' • '+d:'')+'</span></div>'}).join('')}
+function logHistory(type,points,disc){histLog.unshift({type:type,points:points,discount:disc||0,date:new Date().toISOString()});histLog=histLog.slice(0,30);renderHistory()}
+function confetti(x,y){var emojis=['🎉','⭐','✨','💰','🎁'];for(var i=0;i<10;i++){var s=document.createElement('div');s.className='confetti';s.textContent=emojis[Math.floor(Math.random()*emojis.length)];s.style.left=(x+Math.random()*80-40)+'px';s.style.top=y+'px';document.body.appendChild(s);setTimeout(function(el){return function(){el.remove()}}(s),1200)}}
+function addPoints(p,btn){balance+=p;earned+=p;logHistory('earn',p,0);save();update();show('تم اضافة '+p+' نقطة! رصيدك '+balance);if(btn){var r=btn.getBoundingClientRect();confetti(r.left,r.top)}}
+function redeem(n,v,btn){if(balance>=n){balance-=n;redeemed+=n;discount+=v;logHistory('redeem',n,v);save();update();show('مبروك! خصم '+v.toLocaleString()+' د.ع حُفظ في رصيد خصمك ('+discount.toLocaleString()+' د.ع) — اذكره عند الطلب');if(btn){var r=btn.getBoundingClientRect();confetti(r.left,r.top)}}else{show('رصيدك لا يكفي: تحتاج '+(n-balance)+' نقطة بعد')}}
+function normalizeArabic(t){return String(t||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').trim()}
+function filterRewards(q){var needle=normalizeArabic(q);var rows=document.querySelectorAll('.section .row, .section .level');var visible=0;rows.forEach(function(r){if(r.closest('#pointsHistory'))return;var hit=!needle||normalizeArabic(r.textContent).indexOf(needle)>-1;r.style.display=hit?'':'none';if(hit)visible++});var nr=document.getElementById('noResults');if(nr)nr.hidden=visible>0}
+function showRewards(){var el=document.getElementById('redeemSection');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});show('بطاقات المكافآت والاستبدال بالأسفل')}
+function showHistory(){var c=document.getElementById('pointsHistory'),h=document.getElementById('historyHeading');if(!c)return;renderHistory();c.hidden=!c.hidden;if(h)h.hidden=c.hidden;if(!c.hidden){c.scrollIntoView({behavior:'smooth',block:'start'});show('سجل النقاط: رصيدك '+balance+' نقطة — مستبدلة '+redeemed+' نقطة')}}
+function goParent(label,pageId){try{if(window.parent&&window.parent!==window){var nav=window.parent.document.querySelector('nav');if(nav){var items=nav.querySelectorAll('a,button');for(var i=0;i<items.length;i++){var el=items[i];if(el.getAttribute('aria-label')===label||(el.textContent||'').trim()===label||(pageId&&(el.getAttribute('onclick')||'').indexOf(pageId)>-1)){el.click();return true}}}}}catch(e){}return false}
+function shop(){if(goParent('المنتجات','page-products'))return;if(goParent('الرئيسية','page-home'))return;try{window.parent.location.href='./'}catch(e){window.location.href='./'}}
 function whatsapp(){window.open('https://wa.me/9647733798866?text=مرحبا، اريد استفسر عن نقاط MADAR','_blank')}
+renderHistory();update();
 </script>
 </body>
 </html>
