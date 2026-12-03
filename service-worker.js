@@ -1,4 +1,4 @@
-const CACHE_NAME = "madar-pwa-shell-v1";
+const CACHE_NAME = "madar-pwa-shell-v2";
 const OFFLINE_PAGE = `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MADAR</title><body style="font-family:system-ui,sans-serif;background:#fbf9f5;color:#182b32;padding:2rem;line-height:1.8"><h1>MADAR | مدار</h1><p>يلزم الاتصال بالإنترنت لفتح المتجر وبياناته.</p></body></html>`;
 self.addEventListener("install", event => { event.waitUntil(self.skipWaiting()); });
 self.addEventListener("activate", event => {
