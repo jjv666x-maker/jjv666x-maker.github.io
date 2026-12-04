@@ -36,7 +36,14 @@
 
   function updateLabel() {
     var btn = document.getElementById(TOGGLE_ID);
-    if (btn) btn.textContent = LABELS[getMode()];
+    if (!btn) return;
+    var label = LABELS[getMode()];
+    /* Guard: assigning textContent always creates a childList mutation,
+     * even when identical. Our MutationObserver watches childList, so an
+     * unconditional assignment re-triggers itself forever and freezes the
+     * main thread (verified live: tab froze on "checking session").
+     * Only touch the DOM when the label actually changes. */
+    if (btn.textContent !== label) btn.textContent = label;
   }
 
   /* Customer hiding applies ONLY outside the profile page.

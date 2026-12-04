@@ -162,15 +162,37 @@ test('no session/auth/data side effects in toggle code', () => {
   }
 });
 
-test('versions bumped to v18 and script loaded by index', () => {
-  assert.ok(INDEX.includes('/madar/owner-toggle.js?v=owner-toggle-v18'));
-  assert.ok(INDEX.includes('/madar/madar-app.js?v=owner-toggle-v18'));
-  assert.ok(SW.includes('madar-pwa-shell-v18'));
-  assert.ok(!SW.includes('madar-pwa-shell-v17'));
+test('versions bumped to v19 and script loaded by index', () => {
+  assert.ok(INDEX.includes('/madar/owner-toggle.js?v=owner-toggle-v19'));
+  assert.ok(INDEX.includes('/madar/madar-app.js?v=owner-toggle-v19'));
+  assert.ok(SW.includes('madar-pwa-shell-v19'));
+  assert.ok(!SW.includes('madar-pwa-shell-v18'));
 });
 
 test('profile bundle untouched: original logout markup still present once', () => {
   assert.equal(APP.split('تسجيل خروج المدير').length - 1, 2); // aria-label + visible text
   assert.ok(APP.includes('aria-label":"تسجيل خروج المدير"'));
   assert.ok(APP.includes('id:"madar-manager-profile"'));
+});
+
+test('regression: applyMode does not reassign identical textContent (MutationObserver loop)', () => {
+  const { doc, sandbox, localStorage } = makeEnv({ withLogout: true });
+  const btn = doc.getElementById('madar-view-toggle');
+  let sets = 0; let val = btn.textContent;
+  Object.defineProperty(btn, 'textContent', {
+    configurable: true,
+    get() { return val; },
+    set(v) { sets++; val = String(v); },
+  });
+  // Simulate observer callbacks firing repeatedly with unchanged mode.
+  for (let i = 0; i < 5; i++) sandbox.window.MadarOwnerToggle.applyMode('owner');
+  assert.equal(sets, 0, 'identical label must not be reassigned (would retrigger childList observer forever)');
+  assert.equal(btn.textContent, 'تبديل إلى حساب الزبون');
+  // A real mode change must still update exactly once.
+  localStorage.setItem('madar_view_mode', 'customer');
+  sandbox.window.MadarOwnerToggle.applyMode('customer');
+  assert.equal(sets, 1);
+  assert.equal(btn.textContent, 'تبديل إلى حساب المالك');
+  sandbox.window.MadarOwnerToggle.applyMode('customer');
+  assert.equal(sets, 1, 'no second assignment for same label');
 });
