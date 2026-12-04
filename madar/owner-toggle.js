@@ -1,0 +1,147 @@
+/* MADAR owner view toggle - minimal single-button injector.
+ * Inserts ONE button only, immediately after the existing
+ * "تسجيل خروج المدير" pill. Pure view filter: no auth, no data, no RLS.
+ * Visible only when the owner logout pill exists in the DOM (owner-verified).
+ * Profile card DOM is never moved, restyled or hidden.
+ */
+(function () {
+  "use strict";
+
+  var LS_KEY = "madar_view_mode";
+  var LOGOUT_SELECTOR = 'button[aria-label="تسجيل خروج المدير"]';
+  var TOGGLE_ID = "madar-view-toggle";
+  var STYLE_ID = "madar-view-toggle-style";
+  var LABELS = {
+    owner: "تبديل إلى حساب الزبون",
+    customer: "تبديل إلى حساب المالك"
+  };
+
+  function getMode() {
+    try {
+      return localStorage.getItem(LS_KEY) === "customer" ? "customer" : "owner";
+    } catch (e) {
+      return "owner";
+    }
+  }
+
+  function setMode(mode) {
+    try {
+      localStorage.setItem(LS_KEY, mode);
+    } catch (e) {}
+  }
+
+  function findLogout() {
+    return document.querySelector(LOGOUT_SELECTOR);
+  }
+
+  function updateLabel() {
+    var btn = document.getElementById(TOGGLE_ID);
+    if (btn) btn.textContent = LABELS[getMode()];
+  }
+
+  /* Customer hiding applies ONLY outside the profile page.
+   * Never touch anything inside #madar-manager-profile, #madar-manager-tools
+   * or main.profile-scope, so the profile screen stays pixel-identical. */
+  function tagOutsideControls() {
+    var buttons = document.querySelectorAll("button");
+    for (var i = 0; i < buttons.length; i++) {
+      var b = buttons[i];
+      if (b.id === TOGGLE_ID) continue;
+      var insideProfile = false;
+      try {
+        insideProfile =
+          !!b.closest("#madar-manager-profile") ||
+          !!b.closest("#madar-manager-tools") ||
+          !!b.closest("main.profile-scope");
+      } catch (e) {
+        insideProfile = true; /* fail safe: do not hide */
+      }
+      if (insideProfile) continue;
+      var t = (b.textContent || "").trim();
+      if (
+        t === "تعديل" || t === "إخفاء" || t === "إظهار" ||
+        t === "حذف" || t === "حذف نهائي" || t === "استعادة"
+      ) {
+        b.classList.add("madar-customer-hide");
+      }
+    }
+  }
+
+  function applyMode(mode) {
+    var m = mode === "customer" ? "customer" : "owner";
+    if (document.documentElement) document.documentElement.dataset.madarView = m;
+    if (document.body) document.body.dataset.madarView = m;
+    updateLabel();
+    tagOutsideControls();
+  }
+
+  function injectStyle() {
+    if (document.getElementById(STYLE_ID)) return;
+    var s = document.createElement("style");
+    s.id = STYLE_ID;
+    s.textContent = 'body[data-madar-view="customer"] .madar-customer-hide{display:none!important}';
+    if (document.head) document.head.appendChild(s);
+  }
+
+  function ensureToggle() {
+    var logout = findLogout();
+    var existing = document.getElementById(TOGGLE_ID);
+    if (!logout) {
+      if (existing && existing.remove) existing.remove();
+      return null;
+    }
+    if (existing) return existing;
+    var btn = document.createElement("button");
+    btn.id = TOGGLE_ID;
+    btn.type = "button";
+    btn.setAttribute("aria-label", LABELS[getMode()]);
+    /* Reuse the logout pill's exact classes: same height, width and styling. */
+    btn.className = logout.className;
+    btn.textContent = LABELS[getMode()];
+    btn.addEventListener("click", function () {
+      var next = getMode() === "owner" ? "customer" : "owner";
+      setMode(next);
+      btn.setAttribute("aria-label", LABELS[next]);
+      applyMode(next);
+    });
+    logout.after(btn);
+    return btn;
+  }
+
+  function init() {
+    injectStyle();
+    ensureToggle();
+    applyMode(getMode());
+    /* React renders the logout pill after mount; watch for it. */
+    if (typeof MutationObserver !== "undefined" && document.body) {
+      var mo = new MutationObserver(function () {
+        ensureToggle();
+        applyMode(getMode());
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  var api = {
+    getMode: getMode,
+    setMode: setMode,
+    applyMode: applyMode,
+    findLogout: findLogout,
+    ensureToggle: ensureToggle,
+    LABELS: LABELS,
+    LOGOUT_SELECTOR: LOGOUT_SELECTOR,
+    TOGGLE_ID: TOGGLE_ID,
+    LS_KEY: LS_KEY
+  };
+
+  if (typeof window !== "undefined") window.MadarOwnerToggle = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  }
+})();
