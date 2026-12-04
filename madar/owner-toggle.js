@@ -1,6 +1,8 @@
 /* MADAR owner view toggle - minimal single-button injector.
  * Inserts ONE button only, immediately after the existing
- * "تسجيل خروج المدير" pill. Pure view filter: no auth, no data, no RLS.
+ * "تسجيل خروج المدير" pill (or the customer logout button).
+ * On click it calls the app bridge (window.__MADAR_VIEW_SWITCH__)
+ * to switch the real view and load customer data; it never touches auth.
  * Visible only when the owner logout pill exists in the DOM (owner-verified).
  * Profile card DOM is never moved, restyled or hidden.
  */
@@ -9,6 +11,10 @@
 
   var LS_KEY = "madar_view_mode";
   var LOGOUT_SELECTOR = 'button[aria-label="تسجيل خروج المدير"]';
+  var CUST_LOGOUT_SELECTOR = "button.customer-profile-logout";
+  var BRIDGE_NAME = "__MADAR_VIEW_SWITCH__";
+  var lastPillClass = "";
+  var synced = false;
   var TOGGLE_ID = "madar-view-toggle";
   var STYLE_ID = "madar-view-toggle-style";
   var LABELS = {
@@ -31,7 +37,27 @@
   }
 
   function findLogout() {
-    return document.querySelector(LOGOUT_SELECTOR);
+    return (
+      document.querySelector(LOGOUT_SELECTOR) ||
+      document.querySelector(CUST_LOGOUT_SELECTOR)
+    );
+  }
+
+  function switchView(mode) {
+    var tries = 0;
+    function attempt() {
+      var bridge = null;
+      try { bridge = window[BRIDGE_NAME]; } catch (e) {}
+      if (bridge) {
+        try {
+          if (mode === "customer") { if (bridge.openCustomer) bridge.openCustomer(); }
+          else { if (bridge.openOwner) bridge.openOwner(); }
+        } catch (e) {}
+        return;
+      }
+      if (++tries < 50) setTimeout(attempt, 100);
+    }
+    attempt();
   }
 
   function updateLabel() {
@@ -97,19 +123,25 @@
       if (existing && existing.remove) existing.remove();
       return null;
     }
-    if (existing) return existing;
+    if (existing) {
+      if (existing.previousElementSibling !== logout) logout.after(existing);
+      return existing;
+    }
     var btn = document.createElement("button");
     btn.id = TOGGLE_ID;
     btn.type = "button";
     btn.setAttribute("aria-label", LABELS[getMode()]);
-    /* Reuse the logout pill's exact classes: same height, width and styling. */
-    btn.className = logout.className;
+    /* Reuse the manager logout pill's exact classes; if first seen in the
+     * customer view, fall back to the saved pill classes. */
+    if (logout.getAttribute("aria-label") === "تسجيل خروج المدير") lastPillClass = logout.className;
+    btn.className = lastPillClass || logout.className;
     btn.textContent = LABELS[getMode()];
     btn.addEventListener("click", function () {
       var next = getMode() === "owner" ? "customer" : "owner";
       setMode(next);
       btn.setAttribute("aria-label", LABELS[next]);
       applyMode(next);
+      switchView(next);
     });
     logout.after(btn);
     return btn;
@@ -119,6 +151,10 @@
     injectStyle();
     ensureToggle();
     applyMode(getMode());
+    if (!synced && getMode() === "customer") {
+      synced = true;
+      switchView("customer");
+    }
     /* React renders the logout pill after mount; watch for it. */
     if (typeof MutationObserver !== "undefined" && document.body) {
       var mo = new MutationObserver(function () {
@@ -134,6 +170,7 @@
     setMode: setMode,
     applyMode: applyMode,
     findLogout: findLogout,
+    switchView: switchView,
     ensureToggle: ensureToggle,
     LABELS: LABELS,
     LOGOUT_SELECTOR: LOGOUT_SELECTOR,
