@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MADAR</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#0f0f0f;color:#fff;overflow:hidden}
+.sound-btn{position:fixed;top:12px;left:12px;z-index:99;width:40px;height:40px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.4);font-size:17px;cursor:pointer}
+
+.intro{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:16px 20px 14px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%, #2a0f1e 0%, #0f0f0f 70%)}
+.top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:3}
+.logo-small{direction:ltr;unicode-bidi:isolate;display:flex;gap:6px;align-items:baseline;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:18px;letter-spacing:1px;color:#fff}
+.logo-small b{color:#ff5a8a}
+.logo-small small{font-family:Arial;font-weight:400;font-size:14px;color:#fff}
+.live{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;color:#fff}
+.live i{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulse 1.4s infinite;font-style:normal}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;z-index:2}
+.eyebrow{background:rgba(255,255,255,.08);border:1px solid rgba(255,90,138,.4);color:#ff9db8;font-size:10px;font-weight:700;padding:6px 12px;border-radius:20px;opacity:0;animation:fadeUp .6s .2s forwards}
+
+/* ===== MADAR - نفس حركة PORTFOLIO بالفيديو ===== */
+.madar-wrap{position:relative;overflow:hidden}
+.madar{direction:ltr !important;unicode-bidi:bidi-override !important;display:flex;flex-direction:row !important;line-height:.9;font-family:'Arial Black',Arial,sans-serif;font-size:clamp(72px,19vw,150px);font-weight:900;margin:14px 0 4px;position:relative}
+.madar span{
+  color:transparent;
+  -webkit-text-stroke:2px #ff5a8a;
+  background:linear-gradient(90deg,#fff 0%,#ff5a8a 25%,#ff2d6a 50%,#ffb8cc 75%,#ff5a8a 100%);
+  background-size:400% 100%;
+  background-position:100% 0;
+  -webkit-background-clip:text;background-clip:text;
+  opacity:0;
+  transform:translateY(10px);
+  animation:fillSweep 1.2s ease-out forwards, glowPulse 1s ease-out forwards;
+  filter:drop-shadow(0 0 0 rgba(255,45,106,0));
+}
+.madar span:nth-child(1){animation-delay:.2s}.madar span:nth-child(2){animation-delay:.45s}.madar span:nth-child(3){animation-delay:.7s}.madar span:nth-child(4){animation-delay:.95s}.madar span:nth-child(5){animation-delay:1.2s}
+@keyframes fillSweep{
+  0%{opacity:0;transform:translateY(10px);background-position:100% 0;-webkit-text-stroke:2px #ff5a8a}
+  15%{opacity:1;transform:translateY(0)}
+  100%{opacity:1;transform:translateY(0);background-position:0% 0;-webkit-text-stroke:1px #ff8fb0}
+}
+@keyframes glowPulse{
+  0%{filter:drop-shadow(0 0 0 rgba(255,45,106,0))}
+  50%{filter:drop-shadow(0 0 22px rgba(255,45,106,.9)) drop-shadow(0 0 45px rgba(255,90,138,.6))}
+  100%{filter:drop-shadow(0 0 12px rgba(255,45,106,.55))}
+}
+.madar-wrap::after{content:'';position:absolute;top:-10%;bottom:-10%;left:-30%;width:35%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-18deg);animation:shineSweep 1.4s 1.6s ease-out forwards;pointer-events:none}
+@keyframes shineSweep{from{left:-30%;opacity:0}20%{opacity:1}to{left:110%;opacity:0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.tagline{font-size:15px;font-weight:700;opacity:0;animation:fadeUp .6s 2.2s forwards;color:#fff}
+.tagline b{color:#ff5a8a}
+.desc{font-size:11px;color:#bbb;line-height:1.6;margin-top:6px;max-width:320px;opacity:0;animation:fadeUp .6s 2.35s forwards}
+.points{display:flex;gap:10px;margin-top:16px;justify-content:center}
+.point{background:rgba(255,255,255,.07);border:1px solid rgba(255,90,138,.3);border-radius:12px;padding:10px 12px;width:104px;text-align:center;opacity:0;animation:fadeUp .6s forwards;color:#fff}
+.point:nth-child(1){animation-delay:2.5s}.point:nth-child(2){animation-delay:2.7s}.point:nth-child(3){animation-delay:2.9s}
+.point .ic{font-size:18px}.point b{display:block;font-size:11px;margin-top:5px}.point small{display:block;font-size:9px;color:#aaa;margin-top:2px}
+.actions{display:flex;gap:10px;margin-top:16px;justify-content:center;opacity:0;animation:fadeUp .6s 3.1s forwards}
+.btn-main{border:0;background:#ff2d6a;color:#fff;padding:12px 26px;border-radius:30px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 8px 24px rgba(255,45,106,.45);position:relative;overflow:hidden}
+.btn-main::after{content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);animation:shineBtn 2.8s infinite}
+@keyframes shineBtn{0%{left:-80%}60%,100%{left:130%}}
+.btn-ghost{border:1px solid #ff8fb0;background:transparent;color:#fff;padding:12px 22px;border-radius:30px;font-weight:700;font-size:13px;cursor:pointer}
+.mini-products{display:flex;justify-content:center;gap:12px;margin-top:16px;position:relative;z-index:2}
+.mini{width:62px;text-align:center;opacity:0;animation:fadeUp .6s forwards}
+.mini:nth-child(1){animation-delay:3.2s}.mini:nth-child(2){animation-delay:3.35s}.mini:nth-child(3){animation-delay:3.5s}.mini:nth-child(4){animation-delay:3.65s}.mini:nth-child(5){animation-delay:3.8s}
+.mini img{width:100%;height:62px;object-fit:contain;background:#fff;border-radius:10px;padding:5px}
+.mini span{display:block;font-size:9px;font-weight:700;margin-top:4px;color:#fff}.mini small{display:block;font-size:9px;color:#ff8fb0;font-weight:800}
+.footer{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:3;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);font-size:10px;color:#888}
+.footer .brand{direction:ltr;unicode-bidi:isolate;color:#fff}.footer b{color:#fff}.stars{color:#e8b96a}
+@media(max-width:600px){.point{width:96px}}
+
+/* ===== ✅ الإضافة الوحيدة: حركات ثابتة بمكانها للمنتجات والأزرار ===== */
+/* المنتجات - تتحرك بمكانها فقط، ما تطلع من مكانها */
+.mini img{animation:miniFloat 3s ease-in-out infinite}
+.mini:nth-child(1) img{animation-delay:0s}
+.mini:nth-child(2) img{animation-delay:.4s}
+.mini:nth-child(3) img{animation-delay:.8s}
+.mini:nth-child(4) img{animation-delay:1.2s}
+.mini:nth-child(5) img{animation-delay:1.6s}
+@keyframes miniFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-6px) rotate(-2deg)}}
+/* الأزرار - تتحرك بمكانها فقط */
+.btn-main{animation:btnPulse 2.2s ease-in-out infinite}
+@keyframes btnPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.btn-ghost{animation:btnSway 2.6s ease-in-out infinite}
+@keyframes btnSway{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-3px) rotate(-1deg)}}
+</style>
+</head>
+<body>
+
+<button class="sound-btn" onclick="toggleSound()" id="soundBtn">🔊</button>
+
+<div class="intro">
+  <div class="top">
+    <div class="logo-small"><b>MADAR</b><small>مدار</small></div>
+    <div class="live"><i></i> متجر مفتوح الآن</div>
+  </div>
+
+  <div class="hero">
+    <div class="eyebrow">✨ الموصل • منتجات أصلية 100%</div>
+
+    <div class="madar-wrap">
+      <h1 class="madar" dir="ltr"><span>M</span><span>A</span><span>D</span><span>A</span><span>R</span></h1>
+    </div>
+
+    <div class="tagline">أهلاً بيك في <b>مدار</b> 💖</div>
+    <p class="desc">وجهتك الأولى للعناية والجمال في الموصل.<br>منتجات أصلية، أسعار مناسبة، وتوصيل سريع لباب بيتك.</p>
+
+    <div class="points">
+      <div class="point"><div class="ic">✅</div><b>أصلي 100%</b><small>ضمان الجودة</small></div>
+      <div class="point"><div class="ic">🚚</div><b>توصيل سريع</b><small>كل الموصل</small></div>
+      <div class="point"><div class="ic">💰</div><b>دفع عند الاستلام</b><small>بدون مخاطرة</small></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-main" onclick="enterSite()">تسوّق الآن 🛍️</button>
+      <button class="btn-ghost" onclick="playSparkle()">شاهد العروض ✨</button>
+    </div>
+  </div>
+
+  <div class="mini-products">
+    <div class="mini"><img src="https://media.zid.store/166ea108-6315-4b09-9370-612f64b31517/922e3a94-0b29-4d99-b3a6-698d96949a85.jpg"><span>QV Cream</span><small>12,000</small></div>
+    <div class="mini"><img src="https://mcprod.guardian.com.my/media/catalog/product/1/2/121092634_2.jpg?auto=webp&format=pjpg&fit=cover"><span>Alpecin</span><small>18,000</small></div>
+    <div class="mini"><img src="https://cdn-01.goldappleme.com/qap/p/89810100005/web/696d67416464338deb7df21434c33.jpg"><span>CeraVe</span><small>15,000</small></div>
+    <div class="mini"><img src="https://korcosmetics.vn/wp-content/uploads/2025/12/14-tuoi-co-nen-dung-serum-khong-3-768x768.jpg"><span>Ordinary</span><small>14,000</small></div>
+    <div class="mini"><img src="https://www.skincare.com/-/media/project/loreal/brand-sites/sdc/americas/us/articles/2023/march/30-cleanser-quiz/la-roche-posay-effaclargel-facial-wash-for-oily-skin-sdc-032323.jpg?h=768&w=768&hash=8130ABF32F73051AE454A71080266333"><span>Effaclar</span><small>22,000</small></div>
+  </div>
+
+  <div class="footer">
+    <div class="brand"><b>MADAR</b> © 2026 • الموصل</div>
+    <div class="stars">⭐⭐⭐⭐⭐ <b>4.9</b> • 500+ منتج</div>
+  </div>
+</div>
+
+<script>
+/* ===== صوت نفس الفيديو - Whoosh + نغمة لكل حرف ===== */
+let soundOn=true, ac=null, master=null, echo=null;
+function ctx(){
+  if(!ac){
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    master=ac.createGain(); master.gain.value=1.15;
+    echo=ac.createDelay(0.18); echo.delayTime.value=0.18;
+    const eg=ac.createGain(); eg.gain.value=0.22;
+    const ef=ac.createBiquadFilter(); ef.type='lowpass'; ef.frequency.value=2200;
+    master.connect(ac.destination); master.connect(echo); echo.connect(ef); ef.connect(eg); eg.connect(ac.destination);
+  }
+  if(ac.state==='suspended') ac.resume(); return ac;
+}
+function softNote(freq,dur=0.9,vol=0.28,delay=0){
+  if(!soundOn) return; try{
+    const a=ctx(), t=a.currentTime+delay;
+    const o=a.createOscillator(), o2=a.createOscillator(), g=a.createGain();
+    o.type='sine'; o.frequency.value=freq;
+    o2.type='sine'; o2.frequency.value=freq*2;
+    const g2=a.createGain(); g2.gain.value=0.25;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(master);
+    o.start(t); o2.start(t); o.stop(t+dur+0.1); o2.stop(t+dur+0.1);
+  }catch(e){}
+}
+function playSweepWhoosh(){
+  if(!soundOn) return; try{
+    const a=ctx(), len=a.sampleRate*1.4, buf=a.createBuffer(1,len,a.sampleRate), ch=buf.getChannelData(0);
+    for(let i=0;i<len;i++) ch[i]=(Math.random()*2-1)*(i/len);
+    const s=a.createBufferSource(); s.buffer=buf;
+    const f=a.createBiquadFilter(); f.type='bandpass'; f.Q.value=1.2;
+    f.frequency.setValueAtTime(300,a.currentTime); f.frequency.exponentialRampToValueAtTime(2800,a.currentTime+1.4);
+    const g=a.createGain(); g.gain.setValueAtTime(0.0001,a.currentTime); g.gain.exponentialRampToValueAtTime(0.35,a.currentTime+0.2); g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+1.4);
+    s.connect(f); f.connect(g); g.connect(master); s.start();
+  }catch(e){}
+}
+function playLetterSweep(){
+  const notes=[523.25, 587.33, 659.25, 783.99, 1046.50];
+  notes.forEach((n,i)=> softNote(n, 1.1, 0.30, 0.2 + i*0.25));
+}
+function playSparkle(){ softNote(1318.51,0.7,0.20,0); softNote(1046.50,0.9,0.22,0.08); }
+function playSuccess(){ [523.25,659.25,783.99,1046.50].forEach((n,i)=> softNote(n,0.9,0.28,i*0.14)); }
+function toggleSound(){ soundOn=!soundOn; document.getElementById('soundBtn').textContent=soundOn?'🔊':'🔇'; if(soundOn) playSparkle(); }
+function enterSite(){ playSuccess(); }
+document.addEventListener('click', ()=>ctx().resume(), {once:true});
+setTimeout(()=>{ playSweepWhoosh(); playLetterSweep(); }, 200);
+setTimeout(()=>{ softNote(1046.50,1.6,0.25,0); }, 1700);
+</script>
+</body>
+</html>
