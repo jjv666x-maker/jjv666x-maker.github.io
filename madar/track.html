@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A84C6">
+<title>تتبع الطلب | MADAR مدار</title>
+<style>
+  :root{
+    --accent:#0A84C6; --green:#1FC45A; --yellow:#F5B301;
+    --bg:#F6F9FB; --card:#ffffff; --ink:#1A2B3D; --muted:#6B7B8D; --line:#E6EEF4;
+  }
+  [data-theme="dark"]{
+    --bg:#12161C; --card:#1E2633; --ink:#EDF3F8; --muted:#A7B6C6; --line:#2C3A4D;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.7;
+  }
+  .wrap{max-width:520px; margin:0 auto; padding:18px 14px 42px}
+  header.top{
+    display:flex; align-items:center; gap:10px; margin:6px 0 14px;
+  }
+  .logo{
+    width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--green));
+    display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;border:2px solid var(--yellow);
+  }
+  .title{flex:1}
+  .title b{font-size:19px; display:block; line-height:1.2}
+  .title span{font-size:12px; color:var(--muted)}
+  .theme-btn{
+    width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+    color:var(--ink); font-size:17px; cursor:pointer;
+  }
+  .hero{
+    background:linear-gradient(135deg,var(--accent),var(--green)); color:#fff; border-radius:22px;
+    padding:18px; text-align:center; margin-bottom:14px;
+  }
+  .hero h1{font-size:21px; margin:0 0 4px; font-weight:900}
+  .hero p{font-size:13px; margin:0; opacity:.92}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px; margin-bottom:14px}
+  label{font-size:13px; font-weight:700; display:block; margin:10px 0 4px; color:var(--muted)}
+  input{
+    width:100%; padding:12px; border-radius:14px; border:1.5px solid var(--line);
+    background:var(--card); color:var(--ink); font-size:15px; font-weight:700; outline:none;
+  }
+  input:focus{border-color:var(--accent)}
+  button.primary{
+    width:100%; height:50px; margin-top:14px; border:0; border-radius:999px;
+    background:linear-gradient(90deg,var(--yellow),var(--green)); color:#fff;
+    font-size:16px; font-weight:900; cursor:pointer;
+  }
+  button.primary:active{transform:scale(.98)}
+  .error{display:none; background:#FFE9EA; color:#D32F2F; border-radius:12px; padding:10px 12px; font-size:13px; font-weight:700; margin-top:12px}
+  [data-theme="dark"] .error{background:#4A2226; color:#FFB3B8}
+  .order-head{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap}
+  .order-id{font-weight:900; font-size:16px; overflow-wrap:anywhere}
+  .badge{
+    font-size:12px; font-weight:800; padding:6px 12px; border-radius:999px;
+    background:#EAF7FF; color:var(--accent);
+  }
+  [data-theme="dark"] .badge{background:#1B3A52}
+  .item{display:flex; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--line)}
+  .item:first-child{border-top:0}
+  .item img{width:52px; height:52px; border-radius:12px; object-fit:cover; background:#eee; flex:none}
+  .item .info{flex:1; min-width:0}
+  .item .info b{display:block; font-size:13.5px; overflow-wrap:anywhere}
+  .item .info span{font-size:12px; color:var(--muted)}
+  .item .price{font-weight:800; color:var(--accent); font-size:13px; white-space:nowrap}
+  .total-row{display:flex; justify-content:space-between; font-weight:900; border-top:1.5px solid var(--line); padding-top:10px; margin-top:6px}
+  .timeline{margin-top:6px}
+  .step{display:flex; gap:12px; position:relative; padding:10px 0}
+  .step::before{
+    content:""; position:absolute; right:15px; top:40px; bottom:-8px; width:3px; background:var(--line); border-radius:2px;
+  }
+  .step:last-child::before{display:none}
+  .dot{
+    width:32px; height:32px; border-radius:50%; flex:none; display:grid; place-items:center;
+    background:var(--line); color:var(--muted); font-size:14px; font-weight:900; z-index:1;
+  }
+  .step.done .dot{background:var(--green); color:#fff}
+  .step.done::before{background:var(--green)}
+  .step.active .dot{background:var(--yellow); color:#3A2B00}
+  .step .txt b{display:block; font-size:14px}
+  .step .txt span{font-size:12px; color:var(--muted)}
+  .step .date{font-size:11.5px; color:var(--muted); font-weight:700}
+  .step:not(.done):not(.active) .txt b{color:var(--muted)}
+  .note{font-size:12px; color:var(--muted); margin-top:10px}
+  .actions{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap}
+  .btn{
+    flex:1; min-width:140px; height:46px; display:flex; align-items:center; justify-content:center;
+    border-radius:999px; font-weight:900; font-size:14px; text-decoration:none;
+  }
+  .btn.wa{background:var(--green); color:#fff}
+  .btn.ghost{background:var(--card); border:2px solid var(--accent); color:var(--accent)}
+  footer{font-size:11.5px; color:var(--muted); text-align:center; margin-top:16px}
+  a{color:var(--accent)}
+  #orderResult{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">M</div>
+    <div class="title">
+      <b>MADAR مدار</b>
+      <span>متجر المستلزمات الطبية — الموصل، العراق</span>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="الوضع الليلي">🌙</button>
+  </header>
+
+  <section class="hero">
+    <h1>تتبع الطلب</h1>
+    <p>أدخل رقم الطلب ورقم هاتفك لمعرفة حالة طلبك خطوة بخطوة.</p>
+  </section>
+
+  <form class="card" id="trackForm" novalidate>
+    <label for="orderNumber">رقم الطلب</label>
+    <input id="orderNumber" type="text" inputmode="text" placeholder="مثال: MD-20261208-123456" autocomplete="off" dir="ltr" style="text-align:left">
+    <label for="phone">رقم الهاتف</label>
+    <input id="phone" type="tel" inputmode="tel" placeholder="07XXXXXXXXX" autocomplete="tel" dir="ltr" style="text-align:left">
+    <button class="primary" type="submit">تتبع الطلب</button>
+    <div class="error" id="trackError" role="alert"></div>
+  </form>
+
+  <section class="card" id="orderResult" aria-live="polite"></section>
+
+  <div class="card">
+    <b style="font-size:14px">كيف يعمل التتبع؟</b>
+    <p class="note">بعد إرسال طلبك عبر واتساب يظهر هنا بالتتابع: تم الاستلام ← قيد التجهيز ← قيد التوصيل مع السائق ← تم التوصيل، مع تاريخ كل خطوة.</p>
+    <p class="note">وضع التتبع الحالي تجريبي: تُحفظ الطلبات على هذا الجهاز (localStorage). تحديث الحالات من لوحة المالك سيُفعّل بعد ربط جدول Supabase المخصص للطلبات.</p>
+    <div class="actions">
+      <a class="btn ghost" href="./index.html">العودة إلى المتجر</a>
+    </div>
+  </div>
+
+  <footer>طلب عبر واتساب: <a href="https://wa.me/9647733798866" target="_blank" rel="noopener">0773 379 8866</a> — MADAR مدار</footer>
+</div>
+
+<script src="./whatsapp-order.js"></script>
+<script>
+(function () {
+  var helper = window.MADAR_WA_ORDER;
+  var form = document.getElementById('trackForm');
+  var orderInput = document.getElementById('orderNumber');
+  var phoneInput = document.getElementById('phone');
+  var errorBox = document.getElementById('trackError');
+  var resultBox = document.getElementById('orderResult');
+  var themeBtn = document.getElementById('themeBtn');
+
+  function fmtDate(iso) {
+    if (!iso) return '';
+    try {
+      return new Date(iso).toLocaleString('ar-IQ-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' });
+    } catch (e) {
+      return String(iso).slice(0, 10);
+    }
+  }
+  function fmtNum(v) {
+    var n = Number(v);
+    return Number.isFinite(n) ? n.toLocaleString('en-US') : '0';
+  }
+  function esc(text) {
+    return String(text == null ? '' : text).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function applyTheme(dark) {
+    var root = document.documentElement;
+    if (dark) root.setAttribute('data-theme', 'dark');
+    else root.removeAttribute('data-theme');
+    themeBtn.textContent = dark ? '☀️' : '🌙';
+    themeBtn.setAttribute('aria-label', dark ? 'الوضع النهاري' : 'الوضع الليلي');
+    try { localStorage.setItem('madar_track_theme', dark ? 'dark' : 'light'); } catch (e) {}
+  }
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('madar_track_theme'); } catch (e) {}
+  applyTheme(savedTheme === 'dark' || (savedTheme == null && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
+  themeBtn.addEventListener('click', function () {
+    applyTheme(document.documentElement.getAttribute('data-theme') !== 'dark');
+  });
+
+  function statusIndex(order) {
+    var idx = helper.ORDER_STATUSES.findIndex(function (s) { return s.id === order.status; });
+    return idx < 0 ? 0 : idx;
+  }
+  function statusDate(order, statusId) {
+    var history = order.statusHistory || [];
+    for (var i = 0; i < history.length; i++) {
+      if (history[i].status === statusId) return history[i].at;
+    }
+    if (statusId === 'received' && order.createdAt) return order.createdAt;
+    return null;
+  }
+
+  function render(order) {
+    var current = statusIndex(order);
+    var currentStatus = helper.ORDER_STATUSES[current];
+    var itemsHtml = (order.items || []).map(function (item) {
+      var img = item.img
+        ? '<img src="' + esc(item.img) + '" alt="' + esc(item.name) + '" loading="lazy">'
+        : '';
+      return '<div class="item">' + img +
+        '<div class="info"><b>' + esc(item.name) + '</b><span>الكمية ' + esc(item.qty) + ' × ' + fmtNum(item.price) + ' د.ع</span></div>' +
+        '<div class="price">' + fmtNum(item.lineTotal) + ' د.ع</div></div>';
+    }).join('');
+    var stepsHtml = helper.ORDER_STATUSES.map(function (status, index) {
+      var cls = index < current ? 'step done' : (index === current ? 'step active' : 'step');
+      var icon = index < current ? '✓' : String(index + 1);
+      var date = statusDate(order, status.id);
+      var dateHtml = date ? '<div class="date">' + esc(fmtDate(date)) + '</div>' : '';
+      return '<div class="' + cls + '"><div class="dot">' + icon + '</div>' +
+        '<div class="txt"><b>' + esc(status.label) + '</b><span>' + esc(status.hint) + '</span>' + dateHtml + '</div></div>';
+    }).join('');
+    var c = order.customer || {};
+    var waLink = helper.buildWaLink(order);
+    resultBox.innerHTML =
+      '<div class="order-head"><div class="order-id" dir="ltr">' + esc(order.id) + '</div>' +
+      '<div class="badge">' + esc(currentStatus.label) + '</div></div>' +
+      '<div class="note">أُنشئ في ' + esc(fmtDate(order.createdAt)) + ' — الحالة تجريبية (محفوظة على هذا الجهاز).</div>' +
+      '<div style="margin-top:10px"><b style="font-size:14px">المنتجات</b>' + itemsHtml +
+      '<div class="total-row"><span>الإجمالي</span><span>' + fmtNum(order.total) + ' د.ع</span></div></div>' +
+      '<div style="margin-top:10px"><b style="font-size:14px">التوصيل والدفع</b>' +
+      '<div class="note">' + esc(c.fullName || '') + ' — ' + esc(c.phone || '') + '<br>' +
+      esc(c.governorate || '') + ' / ' + esc(c.district || '') + ' / ' + esc(c.addressDetail || '') + '<br>' +
+      'الدفع: ' + esc(helper.PAYMENT_METHODS[c.paymentMethod] || c.paymentMethod || helper.PAYMENT_METHODS.cash) + '</div></div>' +
+      '<div style="margin-top:12px"><b style="font-size:14px">مسار الطلب</b><div class="timeline">' + stepsHtml + '</div></div>' +
+      '<div class="actions">' +
+      '<a class="btn wa" href="' + esc(waLink) + '" target="_blank" rel="noopener">إعادة إرسال الطلب عبر واتساب</a>' +
+      '<a class="btn ghost" href="./index.html">طلب جديد</a></div>';
+    resultBox.style.display = 'block';
+    errorBox.style.display = 'none';
+    resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.style.display = 'block';
+    resultBox.style.display = 'none';
+  }
+
+  function doSearch() {
+    if (!helper) {
+      showError('تعذر تحميل أداة التتبع. أعد تحميل الصفحة ثم حاول مجدداً.');
+      return;
+    }
+    var orderNumber = orderInput.value.trim();
+    var phone = phoneInput.value.trim();
+    if (!orderNumber || !phone) {
+      showError('أدخل رقم الطلب ورقم الهاتف معاً.');
+      return;
+    }
+    var order = helper.findOrder(orderNumber, phone);
+    if (!order) {
+      showError('لم نجد طلباً بهذا الرقم والهاتف على هذا الجهاز. تحقق من الرقم والهاتف، أو اطلب من المتجر عبر واتساب.');
+      return;
+    }
+    render(order);
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    doSearch();
+  });
+
+  var params = new URLSearchParams(window.location.search);
+  var preOrder = params.get('order');
+  var prePhone = params.get('phone');
+  if (preOrder) orderInput.value = preOrder;
+  if (prePhone) phoneInput.value = prePhone;
+  if (preOrder && prePhone) doSearch();
+})();
+</script>
+</body>
+</html>
