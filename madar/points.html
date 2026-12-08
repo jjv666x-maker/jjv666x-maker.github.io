@@ -132,7 +132,7 @@ html.dark .level:hover{background:#2A2A2A}
   <div class="stats">
     <div class="stat" role="button" tabindex="0" onclick="showRewards()" onkeydown="if(event.key==='Enter')showRewards()"><span class="icon">🎁</span><b>هدية الترحيب</b><span>+30 نقطة</span></div>
     <div class="stat" role="button" tabindex="0" onclick="showHistory()" onkeydown="if(event.key==='Enter')showHistory()"><span class="icon">🔄</span><b>المستبدلة</b><span id="redeemed">0 نقطة</span></div>
-    <div class="stat" role="button" tabindex="0" onclick="showHistory()" onkeydown="if(event.key==='Enter')showHistory()"><span class="icon">↗️</span><b>المكتسبة <span id="earnedVal">130</span></b><span>نقطة</span></div>
+    <div class="stat" role="button" tabindex="0" onclick="showHistory()" onkeydown="if(event.key==='Enter')showHistory()"><span class="icon">↗️</span><b>المكتسبة <span id="earnedVal">0</span></b><span>نقطة</span></div>
   </div>
   <div class="section">
     <h2>كيف تعمل نقاط MADAR؟</h2>
@@ -146,9 +146,6 @@ html.dark .level:hover{background:#2A2A2A}
       <div class="level" role="button" tabindex="0" onclick="redeem(100,5000,this)" onkeydown="if(event.key==='Enter')redeem(100,5000,this)"><b>100 نقطة = 5,000 د.ع خصم</b><span class="pill">100</span></div>
       <div class="level" role="button" tabindex="0" onclick="redeem(200,12000,this)" onkeydown="if(event.key==='Enter')redeem(200,12000,this)"><b>200 نقطة = 12,000 د.ع خصم</b><span class="pill">200</span></div>
     </div>
-    <h2 style="margin-top:16px">جرب تجميع النقاط</h2>
-    <div class="row"><span>اشتري غسول RAYA - 12,000 د.ع</span><button class="redeem" onclick="addPoints(12,this)">+12 نقطة</button></div>
-    <div class="row"><span>اشتري عطر - 35,000 د.ع</span><button class="redeem" onclick="addPoints(35,this)">+35 نقطة</button></div>
     <h2 id="redeemSection">استبدل الآن</h2>
     <div class="row"><span>50 نقطة = خصم 2,500 د.ع</span><button class="redeem" onclick="redeem(50,2500,this)">استبدل</button></div>
     <div class="row"><span>100 نقطة = خصم 5,000 د.ع</span><button class="redeem" onclick="redeem(100,5000,this)">استبدل</button></div>
@@ -163,7 +160,7 @@ html.dark .level:hover{background:#2A2A2A}
 var BALANCE_KEY='madar_points_balance_v1',REDEEMED_KEY='madar_points_redeemed_v1',EARNED_KEY='madar_points_earned_v1',DISCOUNT_KEY='madar_points_discount_v1',HISTORY_KEY='madar_points_history_v1';
 function loadNum(k,d){try{var r=localStorage.getItem(k);if(r===null||r==='')return d;var v=Number(r);return isFinite(v)&&v>=0?v:d}catch(e){return d}}
 function loadHistory(){try{var h=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');return Array.isArray(h)?h:[]}catch(e){return[]}}
-var balance=loadNum(BALANCE_KEY,130),redeemed=loadNum(REDEEMED_KEY,0),earned=loadNum(EARNED_KEY,130),discount=loadNum(DISCOUNT_KEY,0),histLog=loadHistory();
+var balance=loadNum(BALANCE_KEY,0),redeemed=loadNum(REDEEMED_KEY,0),earned=loadNum(EARNED_KEY,0),discount=loadNum(DISCOUNT_KEY,0),histLog=loadHistory();
 function save(){try{localStorage.setItem(BALANCE_KEY,balance);localStorage.setItem(REDEEMED_KEY,redeemed);localStorage.setItem(EARNED_KEY,earned);localStorage.setItem(DISCOUNT_KEY,discount);localStorage.setItem(HISTORY_KEY,JSON.stringify(histLog))}catch(e){}}
 function show(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none'},2600)}
 function update(){document.getElementById('balance').textContent=balance;document.getElementById('redeemed').textContent=redeemed+' نقطة';var ev=document.getElementById('earnedVal');if(ev)ev.textContent=earned;var dl=document.getElementById('discountLine');if(dl){if(discount>0){dl.hidden=false;dl.textContent='خصم محفوظ '+discount.toLocaleString()+' د.ع — اذكره عند الطلب'}else{dl.hidden=true;dl.textContent=''}}}
@@ -181,6 +178,8 @@ function shop(){if(goParent('المنتجات','page-products'))return;if(goPare
 function whatsapp(){window.open('https://wa.me/9647733798866?text=مرحبا، اريد استفسر عن نقاط MADAR','_blank')}
 window.addEventListener('message',function(e){try{if(e.data&&e.data.type==='MADAR_THEME')document.documentElement.classList.toggle('dark',!!e.data.dark)}catch(_){}});
 renderHistory();update();
+/* هدية الترحيب: +30 نقطة مرة واحدة لكل متصفح، مسجلة في السجل. */
+try{if(!localStorage.getItem('madar_points_welcome_v1')){localStorage.setItem('madar_points_welcome_v1','1');balance+=30;earned+=30;logHistory('earn',30,0);save();update();}}catch(e){}
 </script>
 </body>
 </html>
